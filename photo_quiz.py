@@ -20,13 +20,14 @@ _ITEM = {
     "type": "object",
     "properties": {
         "unit": {"type": "string", "description": "단원 또는 주제 이름"},
+        "passage": {"type": "string", "description": "문제를 풀 때 읽어야 하는 지문. 필요 없으면 빈 문자열"},
         "question": {"type": "string"},
         "answer": {"type": "string", "description": "정답 선택지 내용"},
         "wrong": {"type": "array", "items": {"type": "string"}, "description": "오답 선택지 정확히 4개"},
         "explanation": {"type": "string", "description": "정답을 찾는 풀이과정"},
         "concept": {"type": "string", "description": "관련 개념 설명"},
     },
-    "required": ["unit", "question", "answer", "wrong", "explanation", "concept"],
+    "required": ["unit", "passage", "question", "answer", "wrong", "explanation", "concept"],
     "additionalProperties": False,
 }
 
@@ -66,6 +67,7 @@ def _clean(items: list) -> list:
         result.append(
             {
                 "unit": item["unit"].strip(),
+                "passage": item.get("passage", "").strip(),
                 "question": question,
                 "answer": choices[0],
                 "wrong": choices[1:],
@@ -91,6 +93,10 @@ def generate_questions(api_key: str, photos: list, subject: str, level: str,
         "- 5지선다형: 정답 1개와 오답 4개. 정답은 반드시 하나만 성립해야 합니다.\n"
         "- 선택지 안에 번호를 붙이지 말고, '위의 모두' 같은 선택지는 쓰지 마세요.\n"
         "- 교재 문장을 그대로 베끼지 말고 응용해서 새로 만드세요.\n"
+        "- 국어는 초등 3학년 수준의 새 지문(시, 이야기, 설명하는 글, 대화)을 직접 지어 passage에 넣고, "
+        "지문 하나에 3~4문제를 연달아 내세요. 같은 지문의 문제는 passage를 똑같이 쓰세요.\n"
+        "- 교재나 다른 작품의 지문은 옮겨 적지 마세요.\n"
+        "- 지문 없이 풀 수 있는 문제의 passage는 빈 문자열입니다.\n"
         "- 그림을 봐야만 풀 수 있는 문제는 만들지 마세요.\n"
         "- 초등학교 3학년이 이해할 수 있는 쉬운 우리말로 쓰세요.\n"
         "- explanation은 풀이과정, concept은 관련 개념 설명입니다."

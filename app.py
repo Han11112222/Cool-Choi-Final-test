@@ -16,6 +16,7 @@ LEVELS = {"1. 기본": "기본", "2. 응용": "응용", "3. 심화": "심화"}
 BANK_ATTR = {"기본": "BASIC", "응용": "APPLIED", "심화": "ADVANCED"}
 CIRCLED = "①②③④⑤"
 POINT = 5
+SUBJECT_ICONS = {"국어": "📖", "사회": "🌏", "과학": "🔬"}
 BANK = "📘 기본 문제집"
 TITLE = "쿨초이 3학년 시험 대비 test"
 
@@ -46,21 +47,25 @@ html { font-size: 130% !important; }
     box-shadow: 0 6px 16px rgba(5, 150, 105, .35); }
 .st-key-grade_on button:hover { color: #fff; transform: translateY(-2px); }
 
-/* 과목 선택 버튼 */
+/* 과목 선택 카드 */
 .st-key-subject [data-testid="stElementContainer"], .st-key-subject [data-testid="stRadio"],
 .st-key-subject div[role="radiogroup"] { width: 100% !important; }
-.st-key-subject div[role="radiogroup"] { display: flex; flex-wrap: nowrap; gap: .8rem; }
+.st-key-subject div[role="radiogroup"] { display: flex; flex-wrap: nowrap; gap: .7rem; }
 .st-key-subject div[role="radiogroup"] > div { flex: 1; display: flex; }
-/* 선택 표시(동그라미) 크게 */
-.st-key-subject label > div > div:first-child { transform: scale(1.6); margin-right: .7rem; }
-div[class*="st-key-q-"] label > div > div:first-child { transform: scale(1.25); margin-right: .35rem; }
 .st-key-subject div[role="radiogroup"] label {
-    flex: 1; justify-content: center; margin: 0; padding: .9rem .5rem; cursor: pointer;
-    background: #fff; border: 2px solid #c7d2fe; border-radius: 16px; }
-.st-key-subject div[role="radiogroup"] label p { font-size: 1.35rem; font-weight: 800; color: #3730a3; }
+    flex: 1; justify-content: center; margin: 0; padding: .85rem .5rem; cursor: pointer;
+    background: #fff; border: 1px solid #e8eaf0; border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(17, 24, 39, .05); transition: all .18s ease; }
+.st-key-subject div[role="radiogroup"] label:hover {
+    transform: translateY(-2px); box-shadow: 0 8px 18px rgba(17, 24, 39, .09); }
+.st-key-subject label > div > div:first-child { display: none; }  /* 동그라미 숨김 */
+.st-key-subject label div { width: 100%; justify-content: center; text-align: center; margin: 0; padding-left: 0; }
+.st-key-subject div[role="radiogroup"] label p {
+    font-size: 1.25rem; font-weight: 700; color: #6b7280; text-align: center; }
 .st-key-subject div[role="radiogroup"] label:has(input:checked) {
-    background: #4f46e5; border-color: #4f46e5; box-shadow: 0 6px 16px rgba(79, 70, 229, .3); }
-.st-key-subject div[role="radiogroup"] label:has(input:checked) p { color: #fff; }
+    background: #f5f6ff; border: 2px solid #6366f1; box-shadow: 0 8px 20px rgba(99, 102, 241, .18); }
+.st-key-subject div[role="radiogroup"] label:has(input:checked) p { color: #312e81; font-weight: 800; }
+div[class*="st-key-q-"] label > div > div:first-child { transform: scale(1.25); margin-right: .35rem; }
 
 /* 문제 보기 */
 div[class*="st-key-q-"] label { padding: .25rem 0; cursor: pointer; }
@@ -207,10 +212,18 @@ score_area = st.container()
 
 if state.source == BANK:
     with st.container(key="subject"):
-        subject = st.radio("과목", list(SUBJECTS), horizontal=True, label_visibility="collapsed")
+        subject = st.radio(
+            "과목",
+            list(SUBJECTS),
+            horizontal=True,
+            label_visibility="collapsed",
+            format_func=lambda name: f"{SUBJECT_ICONS[name]}  {name}",
+        )
     questions = bank_questions(subject, level)
     set_id = f"{subject}|{level}"
     st.subheader(f"{subject} · {level} · 20문제")
+    if subject == "국어" and not any(q["passage"] for q in questions):
+        st.warning("지문이 없는 예전 국어 파일이에요. GitHub의 bank_korean.py를 새 파일로 바꿔 주세요.")
 else:
     questions = state.photo_sets[state.source]
     set_id = state.source
