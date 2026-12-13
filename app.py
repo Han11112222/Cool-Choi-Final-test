@@ -93,6 +93,11 @@ def secret(name: str, default: str = "") -> str:
         return default
 
 
+def find_picture(pictures: dict, question: str) -> str:
+    """문제 첫 부분이 그림 목록의 제목과 같으면 그 그림을 돌려준다."""
+    return next((svg for title, svg in pictures.items() if question.startswith(title)), "")
+
+
 def bank_questions(subject: str, level: str) -> list:
     module = SUBJECTS[subject]
     return [
@@ -104,6 +109,7 @@ def bank_questions(subject: str, level: str) -> list:
             "explanation": explanation,
             "concept": module.NOTES[unit],
             "passage": rest[0] if rest else "",
+            "picture": find_picture(getattr(module, "PICTURES", {}), question),
         }
         for unit, question, answer, wrong, explanation, *rest in getattr(module, BANK_ATTR[level])
     ]
@@ -272,6 +278,8 @@ for index, item in enumerate(questions):
         unsafe_allow_html=True,
     )
     st.markdown(f"**{body}**" if "\n" not in item["question"] else body)
+    if item.get("picture"):
+        st.image(item["picture"], width="stretch")
     choice = st.radio(
         f"{number}번 답",
         options,
