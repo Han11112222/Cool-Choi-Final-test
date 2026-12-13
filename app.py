@@ -26,11 +26,10 @@ html { font-size: 130% !important; }
 .block-container { max-width: 900px; padding-top: 3.5rem; }
 [data-testid="stMarkdownContainer"] p { line-height: 1.6; }
 
-.hero { background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #db2777);
-        border-radius: 22px; padding: 1.3rem 1.5rem; margin-bottom: 1rem;
-        box-shadow: 0 10px 24px rgba(79, 70, 229, .25); }
-.hero .title { color: #fff; font-size: 1.65rem; font-weight: 800; word-break: keep-all; }
-.hero .sub { color: #ede9fe; font-size: .9rem; margin-top: .35rem; }
+.hero { padding: 0 0 .9rem; margin-bottom: 1.1rem; border-bottom: 1px solid #e5e7eb; }
+.hero .title { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em;
+               line-height: 1.35; word-break: keep-all; }
+.hero .sub { color: #8b8f9a; font-size: .85rem; margin-top: .3rem; }
 
 .score { background: #fff; border: 2px solid #e0e7ff; border-radius: 18px;
          padding: .8rem 1.2rem; margin-bottom: .8rem; text-align: center; color: #4b5563; }
@@ -95,9 +94,24 @@ def bank_questions(subject: str, level: str) -> list:
             "wrong": wrong.split("|"),
             "explanation": explanation,
             "concept": module.NOTES[unit],
+            "passage": rest[0] if rest else "",
         }
-        for unit, question, answer, wrong, explanation in getattr(module, BANK_ATTR[level])
+        for unit, question, answer, wrong, explanation, *rest in getattr(module, BANK_ATTR[level])
     ]
+
+
+def show_passage(start: int, questions: list) -> None:
+    """같은 지문을 쓰는 문제 묶음 앞에 지문을 한 번 보여준다."""
+    passage = questions[start]["passage"]
+    end = start
+    while end + 1 < len(questions) and questions[end + 1].get("passage") == passage:
+        end += 1
+    numbers = f"{start + 1}번" if end == start else f"{start + 1}~{end + 1}번"
+    lead = "다음 자료를 보고" if "|---" in passage else "다음 글을 읽고"
+    st.markdown(f"**※ {lead} 물음에 답하세요. [{numbers}]**")
+    with st.container(border=True):
+        # 표는 그대로, 일반 글은 줄바꿈을 살려서 출력
+        st.markdown(passage if "|---" in passage else passage.replace("\n", "  \n"))
 
 
 def save_answer(answer_key: tuple, widget_key: str) -> None:
@@ -182,7 +196,7 @@ with st.sidebar:
 
 # ───────────────────────── 본문 ─────────────────────────
 st.markdown(
-    f'<div class="hero"><div class="title">📚 {TITLE}</div>'
+    f'<div class="hero"><div class="title">📚&nbsp; {TITLE}</div>'
     '<div class="sub">국어 · 사회 · 과학 | 5지선다 20문제 | 한 문제 5점</div></div>',
     unsafe_allow_html=True,
 )
@@ -230,6 +244,10 @@ for index, item in enumerate(questions):
     widget_key = f"q-{set_id}-{attempt}-{index}"
     if widget_key not in state and answer_key in state.answers:
         state[widget_key] = state.answers[answer_key]
+
+    passage = item.get("passage", "")
+    if passage and (index == 0 or questions[index - 1].get("passage") != passage):
+        show_passage(index, questions)
 
     body = item["question"].replace("\n", "  \n")
     st.markdown(
