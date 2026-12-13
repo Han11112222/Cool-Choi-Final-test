@@ -9,7 +9,7 @@ import bank_science
 import bank_social
 import photo_quiz
 
-st.set_page_config(page_title="쿨초이 3학년 시험 대비", page_icon="📚", layout="centered")
+st.set_page_config(page_title="쿨초이 3학년 시험 대비", page_icon="🐣", layout="centered")
 
 SUBJECTS = {"국어": bank_korean, "사회": bank_social, "과학": bank_science}
 LEVELS = {"1. 기본": "기본", "2. 응용": "응용", "3. 심화": "심화"}
@@ -26,10 +26,13 @@ html { font-size: 130% !important; }
 .block-container { max-width: 900px; padding-top: 3.5rem; }
 [data-testid="stMarkdownContainer"] p { line-height: 1.6; }
 
-.hero { padding: 0 0 .9rem; margin-bottom: 1.1rem; border-bottom: 1px solid #e5e7eb; }
-.hero .title { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em;
+.hero { display: flex; align-items: center; gap: .9rem;
+        padding: 0 0 1rem; margin-bottom: 1.1rem; border-bottom: 1px solid #eef0f4; }
+.hero .icon { flex: none; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #fff4cc;
+              display: flex; align-items: center; justify-content: center; font-size: 1.9rem; }
+.hero .title { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em;
                line-height: 1.35; word-break: keep-all; }
-.hero .sub { color: #8b8f9a; font-size: .85rem; margin-top: .3rem; }
+.hero .sub { color: #8b8f9a; font-size: .8rem; margin-top: .15rem; }
 
 .score { background: #fff; border: 2px solid #e0e7ff; border-radius: 18px;
          padding: .8rem 1.2rem; margin-bottom: .8rem; text-align: center; color: #4b5563; }
@@ -196,8 +199,8 @@ with st.sidebar:
 
 # ───────────────────────── 본문 ─────────────────────────
 st.markdown(
-    f'<div class="hero"><div class="title">📚&nbsp; {TITLE}</div>'
-    '<div class="sub">국어 · 사회 · 과학 | 5지선다 20문제 | 한 문제 5점</div></div>',
+    f'<div class="hero"><div class="icon">🐣</div><div><div class="title">{TITLE}</div>'
+    '<div class="sub">국어 · 사회 · 과학 | 5지선다 20문제 | 한 문제 5점</div></div></div>',
     unsafe_allow_html=True,
 )
 score_area = st.container()
