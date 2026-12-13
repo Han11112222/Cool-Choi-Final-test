@@ -40,12 +40,13 @@ html { font-size: 130% !important; }
 .score b { display: block; font-size: 2.1rem; color: #4f46e5; line-height: 1.4; }
 
 /* 채점 버튼 */
-.st-key-grade_on button, .st-key-grade_off button, .st-key-retry button {
+.st-key-grade_on button, .st-key-grade_off button, .st-key-retry button,
+.st-key-grade_on_bottom button, .st-key-grade_off_bottom button {
     min-height: 3.2rem; border-radius: 999px; font-weight: 800; }
-.st-key-grade_on button { border: 0; color: #fff;
+.st-key-grade_on button, .st-key-grade_on_bottom button { border: 0; color: #fff;
     background: linear-gradient(135deg, #10b981, #059669);
     box-shadow: 0 6px 16px rgba(5, 150, 105, .35); }
-.st-key-grade_on button:hover { color: #fff; transform: translateY(-2px); }
+.st-key-grade_on button:hover, .st-key-grade_on_bottom button:hover { color: #fff; transform: translateY(-2px); }
 
 /* 과목 선택 카드 */
 .st-key-subject [data-testid="stElementContainer"], .st-key-subject [data-testid="stRadio"],
@@ -303,7 +304,16 @@ for index, item in enumerate(questions):
 
     st.markdown('<hr class="qline">', unsafe_allow_html=True)
 
+# 마지막 문제 아래의 채점 버튼
+if graded:
+    st.button("🔒 채점 닫기", key="grade_off_bottom", on_click=close_grading,
+              use_container_width=True)
+elif st.button("📝 채점하기", key="grade_on_bottom", use_container_width=True):
+    ask_grade_password(target)
+
 score_text = f"{score}점 / 100점" if graded else "채점 전"
+if graded:  # 아래에서도 점수를 바로 확인
+    st.markdown(f'<div class="score">내 점수<b>{score_text}</b></div>', unsafe_allow_html=True)
 score_box.markdown(f'<div class="score">내 점수<b>{score_text}</b></div>', unsafe_allow_html=True)
 
 if graded:
