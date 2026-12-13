@@ -17,12 +17,65 @@ BANK_ATTR = {"기본": "BASIC", "응용": "APPLIED", "심화": "ADVANCED"}
 CIRCLED = "①②③④⑤"
 POINT = 5
 BANK = "📘 기본 문제집"
+TITLE = "쿨초이 3학년 시험 대비 test"
+
+# 화면 꾸미기 (글씨 30% 확대 포함)
+STYLE = """
+<style>
+html { font-size: 130% !important; }
+.block-container { max-width: 900px; padding-top: 3.5rem; }
+[data-testid="stMarkdownContainer"] p { line-height: 1.6; }
+
+.hero { background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #db2777);
+        border-radius: 22px; padding: 1.3rem 1.5rem; margin-bottom: 1rem;
+        box-shadow: 0 10px 24px rgba(79, 70, 229, .25); }
+.hero .title { color: #fff; font-size: 1.65rem; font-weight: 800; word-break: keep-all; }
+.hero .sub { color: #ede9fe; font-size: .9rem; margin-top: .35rem; }
+
+.score { background: #fff; border: 2px solid #e0e7ff; border-radius: 18px;
+         padding: .8rem 1.2rem; margin-bottom: .8rem; text-align: center; color: #4b5563; }
+.score b { display: block; font-size: 2.1rem; color: #4f46e5; line-height: 1.4; }
+
+/* 채점 버튼 */
+.st-key-grade_on button, .st-key-grade_off button, .st-key-retry button {
+    min-height: 3.2rem; border-radius: 999px; font-weight: 800; }
+.st-key-grade_on button { border: 0; color: #fff;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, .35); }
+.st-key-grade_on button:hover { color: #fff; transform: translateY(-2px); }
+
+/* 과목 선택 버튼 */
+.st-key-subject [data-testid="stElementContainer"], .st-key-subject [data-testid="stRadio"],
+.st-key-subject div[role="radiogroup"] { width: 100% !important; }
+.st-key-subject div[role="radiogroup"] { display: flex; flex-wrap: nowrap; gap: .8rem; }
+.st-key-subject div[role="radiogroup"] > div { flex: 1; display: flex; }
+/* 선택 표시(동그라미) 크게 */
+.st-key-subject label > div > div:first-child { transform: scale(1.6); margin-right: .7rem; }
+div[class*="st-key-q-"] label > div > div:first-child { transform: scale(1.25); margin-right: .35rem; }
+.st-key-subject div[role="radiogroup"] label {
+    flex: 1; justify-content: center; margin: 0; padding: .9rem .5rem; cursor: pointer;
+    background: #fff; border: 2px solid #c7d2fe; border-radius: 16px; }
+.st-key-subject div[role="radiogroup"] label p { font-size: 1.35rem; font-weight: 800; color: #3730a3; }
+.st-key-subject div[role="radiogroup"] label:has(input:checked) {
+    background: #4f46e5; border-color: #4f46e5; box-shadow: 0 6px 16px rgba(79, 70, 229, .3); }
+.st-key-subject div[role="radiogroup"] label:has(input:checked) p { color: #fff; }
+
+/* 문제 보기 */
+div[class*="st-key-q-"] label { padding: .25rem 0; cursor: pointer; }
+.qnum { display: inline-block; background: #4f46e5; color: #fff; font-weight: 800;
+        border-radius: 999px; padding: .1rem .85rem; margin-right: .5rem; }
+.qpoint { color: #8b8fa3; font-size: .85rem; }
+hr.qline { border: 0; border-top: 3px solid #c7d2fe; margin: 1.4rem 0 1.6rem; }
+</style>
+"""
 
 state = st.session_state
 state.setdefault("answers", {})
 state.setdefault("attempts", {})
 state.setdefault("photo_sets", {})
 state.setdefault("source", BANK)
+state.setdefault("graded", None)  # 채점이 열린 (문제집, 회차)
+st.markdown(STYLE, unsafe_allow_html=True)
 
 
 def secret(name: str, default: str = "") -> str:
@@ -53,6 +106,24 @@ def save_answer(answer_key: tuple, widget_key: str) -> None:
 
 def retry(set_id: str) -> None:
     state.attempts[set_id] = state.attempts.get(set_id, 0) + 1
+    state.graded = None
+
+
+def close_grading() -> None:
+    state.graded = None
+
+
+@st.dialog("🔒 채점 비밀번호")
+def ask_grade_password(target: tuple) -> None:
+    with st.form("grade_form"):
+        typed = st.text_input("비밀번호를 입력하세요", type="password")
+        submitted = st.form_submit_button("확인", type="primary", use_container_width=True)
+    if submitted:
+        password = secret("GRADE_PASSWORD", "5133")
+        if hmac.compare_digest(typed.encode(), password.encode()):
+            state.graded = target
+            st.rerun()
+        st.error("비밀번호가 맞지 않아요.")
 
 
 # ───────────────────────── 좌측 탭 ─────────────────────────
@@ -110,11 +181,16 @@ with st.sidebar:
         st.caption("사진으로 만든 문제는 새로고침하면 사라져요.")
 
 # ───────────────────────── 본문 ─────────────────────────
-st.title("📚 쿨초이 3학년 시험 대비")
+st.markdown(
+    f'<div class="hero"><div class="title">📚 {TITLE}</div>'
+    '<div class="sub">국어 · 사회 · 과학 | 5지선다 20문제 | 한 문제 5점</div></div>',
+    unsafe_allow_html=True,
+)
 score_area = st.container()
 
 if state.source == BANK:
-    subject = st.radio("과목", list(SUBJECTS), horizontal=True)
+    with st.container(key="subject"):
+        subject = st.radio("과목", list(SUBJECTS), horizontal=True, label_visibility="collapsed")
     questions = bank_questions(subject, level)
     set_id = f"{subject}|{level}"
     st.subheader(f"{subject} · {level} · 20문제")
@@ -124,14 +200,24 @@ else:
     st.subheader(f"{state.source} · 20문제")
 
 attempt = state.attempts.get(set_id, 0)
+target = (set_id, attempt)
+if state.graded != target:  # 다른 문제집으로 옮기면 채점이 다시 잠김
+    state.graded = None
+graded = state.graded == target
 
 with score_area:
     score_box = st.empty()
     left, right = st.columns(2)
-    graded = left.toggle("✅ 채점", key=f"grade|{set_id}|{attempt}")
-    right.button("🔄 다시 풀기", on_click=retry, args=(set_id,), use_container_width=True)
+    if graded:
+        left.button("🔒 채점 닫기", key="grade_off", on_click=close_grading,
+                    use_container_width=True)
+    elif left.button("📝 채점하기", key="grade_on", use_container_width=True):
+        ask_grade_password(target)
+    right.button("🔄 다시 풀기", key="retry", on_click=retry, args=(set_id,),
+                 use_container_width=True)
     status_area = st.empty()
-    st.divider()
+
+st.markdown('<hr class="qline">', unsafe_allow_html=True)
 
 score, solved, wrong_numbers = 0, 0, []
 
@@ -141,13 +227,16 @@ for index, item in enumerate(questions):
     random.Random(f"{set_id}|{attempt}|{index}").shuffle(options)
 
     answer_key = (set_id, attempt, index)
-    widget_key = f"q|{set_id}|{attempt}|{index}"
+    widget_key = f"q-{set_id}-{attempt}-{index}"
     if widget_key not in state and answer_key in state.answers:
         state[widget_key] = state.answers[answer_key]
 
     body = item["question"].replace("\n", "  \n")
-    st.markdown(f"**{number}.** `{POINT}점`  \n**{body}**" if "\n" not in item["question"]
-                else f"**{number}.** `{POINT}점`  \n{body}")
+    st.markdown(
+        f'<span class="qnum">{number}번</span><span class="qpoint">{POINT}점</span>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(f"**{body}**" if "\n" not in item["question"] else body)
     choice = st.radio(
         f"{number}번 답",
         options,
@@ -177,10 +266,13 @@ for index, item in enumerate(questions):
         else:
             st.error(f"아쉬워요. 정답은 {answer_mark}")
         st.info(f"**풀이과정**  \n{item['explanation']}\n\n**개념 설명**  \n{item['concept']}")
-    st.write("")
+
+    st.markdown('<hr class="qline">', unsafe_allow_html=True)
+
+score_text = f"{score}점 / 100점" if graded else "채점 전"
+score_box.markdown(f'<div class="score">내 점수<b>{score_text}</b></div>', unsafe_allow_html=True)
 
 if graded:
-    score_box.metric("내 점수", f"{score}점 / 100점")
     if wrong_numbers:
         status_area.write("다시 볼 문제: " + ", ".join(f"{n}번" for n in wrong_numbers))
     else:
@@ -189,5 +281,4 @@ if graded:
             state[f"balloons|{set_id}|{attempt}"] = True
             st.balloons()
 else:
-    score_box.metric("내 점수", "채점 전")
-    status_area.write(f"푼 문제: {solved} / {len(questions)}  ·  다 풀고 '채점'을 켜 주세요.")
+    status_area.write(f"푼 문제: {solved} / {len(questions)}  ·  다 풀면 '채점하기'를 눌러 주세요.")
