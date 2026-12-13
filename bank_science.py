@@ -112,3 +112,142 @@ def _replace(old, new):
 BASIC = _replace(BASIC, _BASIC1)
 APPLIED = _replace(APPLIED, _APPLIED1)
 ADVANCED = _replace(ADVANCED, _ADVANCED1)
+
+
+# ───────── 문제에 함께 보여 주는 그림(직접 그린 SVG). 정답이 드러나지 않게 '실험 전' 모습을 그립니다. ─────────
+def _svg(body, height=220):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="{height}" viewBox="0 0 600 {height}" '
+            'font-family="sans-serif" font-size="18" text-anchor="middle">'
+            f'<rect width="600" height="{height}" rx="16" fill="#f7f9fc"/>{body}</svg>')
+
+
+def _text(x, y, label, color="#374151"):
+    return f'<text x="{x}" y="{y}" fill="{color}">{label}</text>'
+
+
+def _line(x1, y1, x2, y2, color="#4b5563", width=3):
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{width}" stroke-linecap="round"/>'
+
+
+def _rect(x, y, w, h, fill, rx=0):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"/>'
+
+
+def _path(d, fill="none", stroke="#4b5563", width=3):
+    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" stroke-linejoin="round"/>'
+
+
+_WATER = "#bfdbfe"
+
+_RODS = _svg("".join(
+    _rect(150, y, 380, 24, color, 12) + _text(80, y + 18, name)
+    for y, name, color in [(25, "나무", "#c08a57"), (72, "금속", "#aab4c0"),
+                           (119, "고무", "#4b5563"), (166, "플라스틱", "#f472b6")]
+))
+
+_CONTAINERS = _svg(
+    _rect(77, 60, 56, 122, _WATER) + _path("M75 30 V184 H135 V30")
+    + _path("M240 132 Q250 184 300 184 Q350 184 360 132 Z", _WATER, _WATER)
+    + _path("M250 80 Q220 184 300 184 Q380 184 350 80")
+    + _rect(432, 140, 136, 42, _WATER) + _path("M430 90 V184 H570 V90")
+    + _text(205, 115, "→") + _text(400, 115, "→")
+    + _text(105, 208, "긴 컵") + _text(300, 208, "둥근 그릇") + _text(500, 208, "넓은 컵"),
+)
+
+_TANK = (_rect(153, 132, 294, 66, _WATER) + _path("M150 90 V200 H450 V90")
+         + _rect(275, 122, 50, 14, "#ef4444", 4))
+
+_CUP = _svg(
+    _TANK + _path("M262 102 V35 H338 V102") + _line(300, 8, 300, 26) + _path("M292 18 L300 28 L308 18")
+    + _text(470, 60, "뒤집은 컵") + _line(420, 58, 342, 58, "#9ca3af", 1)
+    + _text(520, 134, "병뚜껑") + _line(485, 130, 330, 129, "#9ca3af", 1)
+    + _text(80, 170, "수조의 물"),
+    230,
+)
+
+_HOLE_CUP = _svg(
+    _TANK + _path("M262 102 V35 H338 V102") + _rect(284, 27, 32, 12, "#fde68a", 2)
+    + _text(470, 40, "구멍을 막은 테이프") + _line(385, 36, 320, 34, "#9ca3af", 1)
+    + _text(80, 170, "수조의 물"),
+    230,
+)
+
+_EXTINGUISHER = _svg(
+    _rect(265, 70, 90, 150, "#ef4444", 30) + _rect(295, 52, 30, 22, "#6b7280")
+    + _path("M310 50 H385 M310 36 H375", stroke="#374151", width=10)
+    + _path("M298 62 C215 55 200 130 215 180", stroke="#1f2937", width=11)
+    + _path("M208 176 L222 176 L232 206 L198 206 Z", "#111827", "#111827")
+    + _text(470, 45, "손잡이") + _line(435, 40, 385, 38, "#9ca3af", 1)
+    + _text(105, 100, "호스") + _line(135, 95, 215, 105, "#9ca3af", 1)
+    + _text(105, 196, "노즐") + _line(135, 192, 195, 195, "#9ca3af", 1)
+    + _text(470, 150, "몸체") + _line(440, 145, 358, 145, "#9ca3af", 1),
+    240,
+)
+
+_FORK = _svg(
+    _rect(153, 162, 294, 36, _WATER) + _path("M150 135 V200 H450 V135")
+    + _path("M276 148 V90 Q300 58 324 90 V148 M300 74 V22", stroke="#6b7280", width=10)
+    + _path("M255 95 Q243 120 255 145 M345 95 Q357 120 345 145", stroke="#f59e0b")
+    + _text(440, 70, "소리가 나는") + _text(440, 94, "소리굽쇠") + _text(100, 185, "물"),
+    220,
+)
+
+_KALIMBA = _svg(
+    _rect(150, 20, 300, 185, "#c08a57", 28) + _rect(170, 55, 260, 12, "#6b7280", 4)
+    + "".join(_rect(x, 45, 22, h, "#d1d5db", 8) for x, h in
+              [(182, 80), (220, 100), (258, 125), (296, 145), (334, 118), (372, 95), (404, 72)])
+    + _text(80, 115, "칼림바") + _text(525, 115, "건반 7개")
+)
+
+_DRUM = _svg(
+    _path("M180 90 V170 Q300 215 420 170 V90", "#f87171")
+    + '<ellipse cx="300" cy="90" rx="120" ry="28" fill="#fef3c7" stroke="#4b5563" stroke-width="3"/>'
+    + "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="#ca8a04"/>' for x, y in
+              [(250, 88), (272, 95), (292, 84), (310, 92), (330, 86), (348, 93), (300, 101), (265, 80)])
+    + _line(440, 20, 350, 68, "#92400e", 9) + _text(500, 30, "북채") + _text(110, 90, "좁쌀")
+    + _line(140, 86, 245, 88, "#9ca3af", 1)
+)
+
+_DISH = _svg(
+    _path("M210 70 Q300 150 390 70 Z", "#e5e7eb") + _path("M235 85 Q300 130 365 85 Z", _WATER, _WATER)
+    + _line(230, 128, 370, 128, "#374151", 5) + _line(240, 128, 225, 195) + _line(360, 128, 375, 195)
+    + _path("M300 140 Q275 175 300 190 Q325 175 300 140 Z", "#f59e0b", "#f97316")
+    + _text(470, 90, "바닷물") + _line(440, 87, 355, 92, "#9ca3af", 1)
+    + _text(105, 90, "증발 접시") + _line(150, 86, 222, 80, "#9ca3af", 1)
+)
+
+_ATMOSPHERE = _svg(
+    '<circle cx="300" cy="115" r="105" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="7 6"/>'
+    '<circle cx="300" cy="115" r="72" fill="#60a5fa"/>'
+    + _path("M258 78 Q295 62 308 92 Q290 100 296 122 Q262 128 252 108 Z", "#4ade80", "#4ade80")
+    + _path("M325 118 Q362 108 362 140 Q340 168 322 150 Z", "#4ade80", "#4ade80")
+    + _text(500, 50, "(가)") + _line(478, 46, 385, 62, "#9ca3af", 1) + _text(100, 120, "지구"),
+    230,
+)
+
+
+def _shore(x, sea_from, label):
+    """sea_from: 바닷물이 시작하는 가로 위치(작을수록 물이 많이 들어온 모습)."""
+    return (_path(f"M{x} 90 L{x + 270} 160 V190 H{x} Z", "#d6b98c", "#d6b98c")
+            + _rect(x + sea_from, 90 + sea_from * 70 // 270, 270 - sea_from,
+                    100 - sea_from * 70 // 270, "#93c5fdcc")
+            + _text(x + 135, 40, label))
+
+
+_TIDE = _svg(_shore(20, 190, "아침") + _shore(310, 60, "오후") + _text(300, 40, "→"), 200)
+
+PICTURES = {
+    "구부렸을 때 가장 잘 휘어지는 막대는?": _RODS,
+    "칼림바에서 높은 소리가 나는 건반은?": _KALIMBA,
+    "지구를 둘러싸고 있는 기체는?": _ATMOSPHERE,
+    "바닷물을 가열하면 증발 접시에 남는 것은?": _DISH,
+    "소화기에 대한 설명으로 옳지 않은 것은?": _EXTINGUISHER,
+    "물을 긴 컵 → 둥근 그릇 → 넓은 컵에 옮겨 담았습니다. 알 수 있는 사실은?": _CONTAINERS,
+    "구멍이 없는 컵을 뒤집어 물 위의 페트병 뚜껑을 덮고 눌렀습니다. 나타나는 현상은?": _CUP,
+    "소리가 나는 소리굽쇠를 물에 대면?": _FORK,
+    "구멍 뚫리지 않은 컵으로 뚜껑을 누르는 실험에 대한 옳은 설명을 모두 고른 것은?": _CUP,
+    "구멍이 뚫린 컵의 구멍을 셀로판테이프로 막았다가 누른 채로 테이프를 떼면?": _HOLE_CUP,
+    "큰북 위에 좁쌀을 올리고 칠 때, 좁쌀이 더 높이 튀게 하려면?": _DRUM,
+    "'크고 낮은 소리'를 내는 방법은? (칼림바)": _KALIMBA,
+    "아침에는 걸어서 건너던 갯벌 길이 오후에 물에 잠겼습니다. 그 사이에 일어난 일은?": _TIDE,
+}
